@@ -15,7 +15,7 @@ namespace gryadki
             long k = Convert.ToInt64(Console.ReadLine());
             long a = 2 * k + 2 * l + 2 * w;
             long r = n * a + w * n * (n - 1);
-            Console.WriteLine("наименьшее расстояние: ");
+            Console.WriteLine($"наименьшее расстояние: {r}");
         }
     }
 }

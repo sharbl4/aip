@@ -51,7 +51,7 @@ class Program
     {
     const int n=20;
     double sum=0;
-    for (int i=0; i<=n; i++)
+    for (int i=0; i<n; i++)
         {
             Console.WriteLine("vvedi tsenu");
             double cost=double.Parse(Console.ReadLine());
