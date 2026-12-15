@@ -1,0 +1,291 @@
+**zadanie 1**
+
+using System;
+namespace z1
+{
+    class Program
+    {
+        static long F(int n)
+        {
+            if (n <= 1) return 1;
+            return n * F(n - 1);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи n от 0 до 20");
+            int n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0 || n > 20)
+                Console.WriteLine("число вне диапазона");
+            else
+                Console.WriteLine(F(n));
+        }
+    }
+}
+
+
+**zadanie 2**
+
+using System;
+namespace z2
+{
+    class Program
+    {
+        static long F(int n, long[] a)
+        {
+            if (n < 2) return 0;
+            if (n == 2) return 1;
+            if (a[n] == 0)
+                a[n] = F(n - 1, a) + F(n - 2, a);
+            return a[n];
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи n от 0 до 93");
+            int n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0 || n > 93)
+                Console.WriteLine("число вне диапазона");
+            else
+                Console.WriteLine(F(n, new long[n + 1]));
+        }
+    }
+}
+
+
+**zadanie 3**
+
+using System;
+namespace z3
+{
+    class Program
+    {
+        static string Obr(string s, int i)
+        {
+            if (i < 0) return "";
+            return s[i] + Obr(s, i - 1);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи строку");
+            string s = Console.ReadLine();
+            Console.WriteLine(Obr(s, s.Length - 1));
+        }
+    }
+}
+
+
+**zadanie 4**
+
+using System;
+namespace z4
+{
+    class Program
+    {
+        static long Kol(int[] a, int i, int s)
+        {
+            if (s == 0) return 1;
+            if (i == a.Length) return 0;
+
+            long k = 0;
+            for (int r = s; r >= 0; r -= a[i])
+                k += Kol(a, i + 1, r);
+            return k;
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи количество номиналов");
+            int n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0) return;
+
+            int[] a = new int[n];
+            int m = 0;
+            Console.WriteLine("введи номиналы по одному");
+            for (int i = 0; i < n; i++)
+            {
+                int x = Convert.ToInt32(Console.ReadLine());
+                if (x <= 0)
+                {
+                    Console.WriteLine("номинал должен быть больше нуля");
+                    return;
+                }
+                bool est = false;
+                for (int j = 0; j < m; j++)
+                    if (a[j] == x) est = true;
+                if (!est)
+                {
+                    a[m] = x;
+                    m++;
+                }
+            }
+            Array.Resize(ref a, m);
+            Console.WriteLine("введи сумму");
+            int s = Convert.ToInt32(Console.ReadLine());
+            if (s < 0) Console.WriteLine(0);
+            else Console.WriteLine(Kol(a, 0, s));
+        }
+    }
+}
+
+
+**zadanie 5**
+
+using System;
+namespace z5
+{
+    class Program
+    {
+        static int Sum(long n)
+        {
+            if (n == 0) return 0;
+            return (int)(n % 10) + Sum(n / 10);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи целое число");
+            long n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0) n = -n;
+            Console.WriteLine(Sum(n));
+        }
+    }
+}
+
+
+**zadanie 6**
+
+using System;
+namespace z6
+{
+    class Program
+    {
+        static string Bin(long n)
+        {
+            if (n < 2) return n.ToString();
+            return Bin(n / 2) + (n % 2);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи целое число");
+            long n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0) Console.WriteLine("-" + Bin(-n));
+            else Console.WriteLine(Bin(n));
+        }
+    }
+}
+
+
+**zadanie 7**
+
+using System;
+namespace z7
+{
+    class Program
+    {
+        static long Nod(long a, long b)
+        {
+            if (b == 0) return a;
+            return Nod(b, a % b);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи два целых числа");
+            long a = Convert.ToInt32(Console.ReadLine());
+            long b = Convert.ToInt32(Console.ReadLine());
+            Console.WriteLine(Nod(Math.Abs(a), Math.Abs(b)));
+        }
+    }
+}
+
+
+**zadanie 8**
+
+using System;
+namespace z8
+{
+    class Program
+    {
+        static int Pois(int[] a, int x, int l, int r)
+        {
+            if (l > r) return -1;
+            int m = l + (r - l) / 2;
+            if (a[m] == x) return m;
+            if (x < a[m]) return Pois(a, x, l, m - 1);
+            return Pois(a, x, m + 1, r);
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи количество элементов");
+            int n = Convert.ToInt32(Console.ReadLine());
+            int[] a = new int[n];
+            Console.WriteLine("введи элементы по возрастанию");
+            for (int i = 0; i < n; i++)
+                a[i] = Convert.ToInt32(Console.ReadLine());
+            Console.WriteLine("введи число для поиска");
+            int x = Convert.ToInt32(Console.ReadLine());
+            Console.WriteLine(Pois(a, x, 0, n - 1));
+        }
+    }
+}
+
+
+**zadanie 9**
+
+using System;
+using System.Collections.Generic;
+namespace z9
+{
+    class Program
+    {
+        static List<int[]> Pod(int[] a, int i)
+        {
+            if (i == a.Length)
+            {
+                List<int[]> b = new List<int[]>();
+                b.Add(new int[0]);
+                return b;
+            }
+            List<int[]> s = Pod(a, i + 1);
+            int n = s.Count;
+            for (int j = 0; j < n; j++)
+            {
+                int[] t = new int[s[j].Length + 1];
+                t[0] = a[i];
+                for (int k = 0; k < s[j].Length; k++)
+                    t[k + 1] = s[j][k];
+                s.Add(t);
+            }
+            return s;
+        }
+
+        static void Main()
+        {
+            Console.WriteLine("введи количество различных элементов (от 0 до 18)");
+            int n = Convert.ToInt32(Console.ReadLine());
+            if (n < 0 || n > 18)
+            {
+                Console.WriteLine("число вне диапазона");
+                return;
+            }
+            int[] a = new int[n];
+            for (int i = 0; i < n; i++)
+                a[i] = Convert.ToInt32(Console.ReadLine());
+            List<int[]> b = Pod(a, 0);
+            for (int i = 0; i < b.Count; i++)
+            {
+                Console.Write("{");
+                for (int j = 0; j < b[i].Length; j++)
+                {
+                    if (j > 0) Console.Write(" ");
+                    Console.Write(b[i][j]);
+                }
+                Console.WriteLine("}");
+            }
+        }
+    }
+}

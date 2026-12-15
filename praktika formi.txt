@@ -1,0 +1,184 @@
+Математическая модель
+
+Каждую группу из пяти позиций записываем числом от 0 до 31.
+Для детали перебираем четыре положения плоскости разреза. Если по кругу
+группы имеют номера A, B, C, D, половинки должны покрыть группы A, B, C
+и A, D, C. При взгляде на разрез с противоположной стороны меняется либо
+порядок пяти позиций в каждой группе, либо порядок крайних групп.
+Поворот половинки на 180 градусов меняет оба порядка.
+
+Из подходящих пар собираем все формы. На каждом шаге выбираем деталь
+с наименьшим числом оставшихся пар. Если какой-то детали не осталось
+пары, возвращаемся на шаг назад и пробуем следующую пару.
+
+Программа читает Input.txt, если он есть в текущей папке, и пишет
+в Output.txt. При запуске без Input.txt использует консоль.
+
+Проверка
+
+Во всех 19 тестах из архива каждая половинка использована ровно один раз,
+а каждая пара подходит к своей детали. В тестах 1–14 пары совпали с
+эталонными. В тестах 15–19 нашлись другие подходящие разбиения.
+Например, в тесте 18 пары 150 384 и 142 307 подходят и к детали 70,
+и к детали 71: их можно поменять местами. Программа выводит первый
+найденный вариант, поэтому при строгом сравнении с файлом output18.txt
+результат может отличаться.
+
+**zadanie 1**
+
+using System;
+using System.Collections.Generic;
+using System.IO;
+
+namespace formy
+{
+    class Program
+    {
+        static List<int>[] p;
+        static bool[] used, done;
+        static int[] ans;
+        static int m;
+
+        static int Kod(int a, int b, int c)
+        {
+            return (a * 32 + b) * 32 + c;
+        }
+
+        static int Obr(int a)
+        {
+            int b = 0;
+            for (int i = 0; i < 5; i++)
+            {
+                b = b * 2 + a % 2;
+                a /= 2;
+            }
+            return b;
+        }
+
+        static int Kod(int a, int b, int c, int k)
+        {
+            if (k % 2 == 1)
+            {
+                int t = a;
+                a = c;
+                c = t;
+            }
+            if (k >= 2)
+            {
+                a = Obr(a);
+                b = Obr(b);
+                c = Obr(c);
+            }
+            return Kod(a, b, c);
+        }
+
+        static bool Vybor(int n)
+        {
+            if (n == 0) return true;
+            int i = -1;
+            int min = int.MaxValue;
+            for (int j = 0; j < p.Length; j++)
+            {
+                if (done[j]) continue;
+                int k = 0;
+                foreach (int z in p[j])
+                    if (!used[z / m] && !used[z % m]) k++;
+                if (k == 0) return false;
+                if (k < min)
+                {
+                    min = k;
+                    i = j;
+                }
+            }
+
+            done[i] = true;
+            foreach (int z in p[i])
+            {
+                int a = z / m, b = z % m;
+                if (used[a] || used[b]) continue;
+                used[a] = true;
+                used[b] = true;
+                ans[i] = z;
+                if (Vybor(n - 1)) return true;
+                used[a] = false;
+                used[b] = false;
+            }
+            done[i] = false;
+            return false;
+        }
+
+        static int Gruppa(string[] s, ref int i)
+        {
+            int a = 0;
+            for (int j = 0; j < 5; j++)
+                a = a * 2 + Convert.ToInt32(s[i++]);
+            return a;
+        }
+
+        static void Main()
+        {
+            bool file = File.Exists("Input.txt");
+            string s;
+            if (file) s = File.ReadAllText("Input.txt");
+            else s = Console.In.ReadToEnd();
+            string[] v = s.Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
+            int n = Convert.ToInt32(v[0]);
+            m = 2 * n + 1;
+            int k = 1;
+            int[,] d = new int[n, 4];
+            for (int i = 0; i < n; i++)
+                for (int j = 0; j < 4; j++)
+                    d[i, j] = Gruppa(v, ref k);
+
+            List<int>[] h = new List<int>[32768];
+            for (int i = 1; i < m; i++)
+            {
+                int a = Gruppa(v, ref k);
+                int b = Gruppa(v, ref k);
+                int c = Gruppa(v, ref k);
+                int z = Kod(a, b, c);
+                if (h[z] == null) h[z] = new List<int>();
+                h[z].Add(i);
+            }
+
+            p = new List<int>[n];
+            for (int i = 0; i < n; i++)
+            {
+                p[i] = new List<int>();
+                for (int j = 0; j < 4; j++)
+                {
+                    int a = d[i, j], b = d[i, (j + 1) % 4];
+                    int c = d[i, (j + 2) % 4], e = d[i, (j + 3) % 4];
+                    for (int u = 0; u < 4; u++)
+                    {
+                        List<int> x = h[Kod(a, b, c, u)];
+                        if (x == null) continue;
+                        for (int t = 1; t <= 2; t++)
+                        {
+                            List<int> y = h[Kod(a, e, c, u ^ t)];
+                            if (y == null) continue;
+                            foreach (int f in x)
+                                foreach (int g in y)
+                                {
+                                    if (f == g) continue;
+                                    int z = Math.Min(f, g) * m + Math.Max(f, g);
+                                    if (!p[i].Contains(z)) p[i].Add(z);
+                                }
+                        }
+                    }
+                }
+            }
+
+            used = new bool[m];
+            done = new bool[n];
+            ans = new int[n];
+            if (!Vybor(n)) return;
+
+            TextWriter w = Console.Out;
+            if (file) w = new StreamWriter("Output.txt");
+            for (int i = 0; i < n; i++)
+                w.WriteLine(ans[i] / m + " " + ans[i] % m);
+            if (file) w.Close();
+        }
+    }
+}
